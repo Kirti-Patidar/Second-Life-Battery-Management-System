@@ -1,339 +1,50 @@
-Second-Life Battery Management System (SL-BMS)
-
-Technical Study Material
-
-This document covers the fundamental concepts, hardware, communication protocols and software technologies required for developing a Second-Life Battery Management System. It focuses on the concepts directly related to battery evaluation, monitoring, embedded control and data visualization.
-
-
-
 1. Battery Fundamentals
 
-1.1 Battery Basics
+Battery Basics
 A battery is an electrochemical device that stores energy in chemical form and converts it into electrical energy. It supplies power to electronic systems and electrical loads.
 
-1.2 Battery Parameters
+Battery Parameters
 Voltage, current, capacity, power and energy are the key parameters used to understand battery performance.
 
 Important Formulas:
 
-- Voltage: `V = I × R`
-- Power: `P = V × I`
-- Energy: `E = V × Ah`
-- Capacity: `Ah = I × t`
+Voltage: V = I × R
+Power: P = V × I
+Energy: E = V × Ah
+Capacity: Ah = I × t
 
 Where:
-- V = Voltage (Volts)
-- I = Current (Amperes)
-- R = Resistance (Ohms)
-- P = Power (Watts)
-- E = Energy (Watt-hours)
-- t = Time (Hours)
 
-1.3 Battery Configuration
+V = Voltage (Volts)
+I = Current (Amperes)
+R = Resistance (Ohms)
+P = Power (Watts)
+E = Energy (Watt-hours)
+t = Time (Hours)
 
+Battery Configuration
 Battery cells can be connected in series or parallel to achieve the required voltage and capacity.
 
 Series Connection:
-- Voltage increases.
-- Capacity (Ah) remains the same for identical cells.
+Voltage increases.
+Capacity (Ah) remains the same for identical cells.
 
 Formulas:
 
-`Total Voltage = V1 + V2 + ... + Vn`
-
-`Total Capacity = Capacity of one cell`
+Total Voltage = V1 + V2 + ... + Vn
+Total Capacity = Capacity of one cell
 
 Parallel Connection:
-- Voltage remains the same.
-- Capacity (Ah) increases for identical cells.
+Voltage remains the same.
+Capacity (Ah) increases for identical cells.
 
 Formulas:
 
-`Total Voltage = Voltage of one cell`
+Total Voltage = Voltage of one cell
+Total Capacity = Ah1 + Ah2 + ... + Ahn
 
-`Total Capacity = Ah1 + Ah2 + ... + Ahn`
-
-1.4 Battery Charging and Discharging
+Battery Charging and Discharging
 Charging stores electrical energy in the battery, while discharging supplies energy to the connected load. Both operations must follow the manufacturer's recommended operating limits.
 
-1.5 Battery Degradation
+Battery Degradation
 Battery performance decreases over time due to ageing, temperature variations and repeated charge-discharge cycles. This degradation affects capacity and internal resistance.
-
-
-
-2. Second-Life Battery Evaluation
-
-2.1 Second-Life Battery Concept
-Second-life batteries are previously used batteries evaluated for reuse in less demanding applications. This helps reduce battery waste and supports sustainable energy storage.
-
-2.2 Battery Condition Assessment
-Battery condition is evaluated by checking voltage, capacity, temperature and internal resistance. These measurements help identify batteries suitable for reuse.
-
-2.3 Capacity Testing
-Capacity testing determines how much charge a battery can deliver under controlled discharge conditions.
-
-Formula:
-
-`Capacity (Ah) = Discharge Current (A) × Discharge Time (h)`
-
-For example, a battery delivering 2 A for 3 hours provides approximately 6 Ah of measured capacity.
-
-2.4 Internal Resistance Testing
-Internal resistance indicates the opposition to current flow inside a battery. Higher resistance can result in voltage drops, heat generation and reduced performance.
-
-Formula:
-
-`Internal Resistance = Change in Voltage / Change in Current`
-
-`Rinternal = ΔV / ΔI`
-
-This estimates resistance using voltage and current measurements taken under controlled load changes.
-
-
-
-3. SOC and SOH Estimation
-
-3.1 State of Charge (SOC)
-SOC represents the remaining charge available in a battery, expressed as a percentage. It helps determine how much charge is currently available for use.
-
-**Formula:**
-
-`SOC (%) = (Remaining Capacity / Full Capacity) × 100`
-
-### 3.2 State of Health (SOH)
-SOH indicates the present condition of a battery compared with its original condition. Capacity degradation and internal resistance are important indicators of battery health.
-
-### 3.3 Coulomb Counting
-Coulomb counting estimates SOC by measuring and integrating the current flowing into or out of the battery over time. It requires an initial SOC reference and periodic correction.
-
-**Formula for constant discharge current:**
-
-`SOC_new = SOC_initial - [(I × t) / Cn] × 100`
-
-Where:
-- I = Discharge current (A)
-- t = Discharge time (hours)
-- Cn = Reference battery capacity (Ah)
-
-### 3.4 Capacity-Based SOH Estimation
-Capacity-based SOH compares the measured usable capacity with the battery's original rated capacity. It provides an indication of battery ageing and remaining capacity.
-
-**Formula:**
-
-`SOH (%) = (Measured Capacity / Original Rated Capacity) × 100`
-
----
-
-# 4. Battery Monitoring and Sensors
-
-### 4.1 Voltage Monitoring
-Voltage monitoring measures battery voltage during charging and discharging. Individual cell voltage monitoring helps identify abnormal cell conditions.
-
-**Voltage Divider Formula:**
-
-`Vout = Vin × [R2 / (R1 + R2)]`
-
-A voltage divider scales an input voltage to a lower level suitable for an ADC input, provided all electrical limits are respected.
-
-### 4.2 Current Monitoring
-Current sensors measure the flow of electrical current through the battery. Current measurements are useful for power calculation and SOC estimation.
-
-**Shunt Resistor Formula:**
-
-`Vshunt = I × Rshunt`
-
-Therefore:
-
-`I = Vshunt / Rshunt`
-
-### 4.3 Temperature Monitoring
-Temperature sensors monitor battery temperature during operation. This helps detect overheating and supports thermal safety monitoring.
-
-**Temperature Sensors:**
-- DS18B20: Digital temperature sensor using the 1-Wire interface.
-- NTC Thermistor: Temperature-sensitive resistor used with an analog measurement circuit.
-
-### 4.4 ADC (Analog-to-Digital Converter)
-ADC converts analog sensor signals into digital values that can be processed by the STM32 microcontroller.
-
-For an ideal 12-bit ADC:
-
-`ADC Value = (Vin / Vref) × 4095`
-
-`Vin = (ADC Value / 4095) × Vref`
-
-Where Vref is the ADC reference voltage.
-
-### 4.5 Sensor Interfacing
-Sensors communicate with the microcontroller through interfaces such as ADC, I2C and GPIO. Proper interfacing enables reliable acquisition of battery parameters.
-
----
-
-# 5. Battery Protection and Safety
-
-### 5.1 Overvoltage Protection
-Overvoltage protection prevents battery cells from exceeding their specified maximum voltage.
-
-**Condition:** `Vcell > Vmax`
-
-### 5.2 Undervoltage Protection
-Undervoltage protection prevents cells from discharging below their recommended minimum voltage.
-
-**Condition:** `Vcell < Vmin`
-
-### 5.3 Overcurrent Protection
-Overcurrent protection detects current exceeding the permitted operating limit.
-
-**Condition:** `|I| > Imax`
-
-### 5.4 Thermal Protection
-Thermal protection monitors battery temperature and identifies unsafe temperature conditions.
-
-**Condition:** `T > Tmax`
-
-### 5.5 Battery Management System (BMS)
-A BMS monitors battery parameters and supports safe charging and discharging. It combines monitoring, estimation and protection functions.
-
-*Note: Actual voltage, current and temperature thresholds depend on battery chemistry, cell configuration and manufacturer specifications. Software monitoring must be supported by appropriately rated hardware protection.*
-
----
-
-# 6. STM32 and Embedded C
-
-### 6.1 STM32 Microcontroller
-STM32 is the primary controller used for battery parameter acquisition and processing. It executes embedded firmware and manages communication with external devices.
-
-### 6.2 Embedded C Programming
-Embedded C is used to develop firmware that interacts directly with microcontroller hardware. It supports sensor reading, calculations, communication and protection logic.
-
-### 6.3 GPIO
-General Purpose Input/Output pins are used to interface digital input and output devices with the microcontroller. They can control LEDs, relays and other external hardware.
-
-### 6.4 ADC Peripheral
-The STM32 ADC converts analog input signals into digital values. These values are used to process analog sensor measurements.
-
-### 6.5 Timers and Interrupts
-Timers generate periodic events for scheduled operations, while interrupts allow the controller to respond to important events. They help manage time-sensitive embedded tasks.
-
-### 6.6 I2C and SPI
-I2C and SPI are serial communication protocols used for interfacing external sensors and peripheral devices with STM32. They provide communication between the microcontroller and supported hardware modules.
-
----
-
-# 7. Communication and IoT
-
-### 7.1 UART Communication
-UART is a serial communication protocol used to transfer data between microcontrollers. It can be used for communication between STM32 and ESP32.
-
-### 7.2 CAN (Controller Area Network)
-CAN is a robust serial communication protocol designed for reliable data exchange between multiple electronic control units. It provides message-based communication with built-in error detection.
-
-### 7.3 CAN Frame and Message Structure
-A CAN frame contains fields such as identifier, control information, data and error-checking information. The CAN identifier helps determine message priority during bus arbitration.
-
-### 7.4 CAN Bus Architecture
-CAN uses a shared two-wire differential bus consisting of CAN_H and CAN_L. Proper bus termination, generally using 120-ohm resistors at both ends, helps maintain signal integrity.
-
-### 7.5 ESP32 Microcontroller
-ESP32 provides Wi-Fi connectivity for the battery monitoring system. It can receive battery data from STM32 and forward it to a remote monitoring platform.
-
-### 7.6 Internet of Things (IoT)
-IoT enables connected devices to exchange data over a network. It allows battery parameters to be monitored remotely.
-
-### 7.7 Data Transmission
-Battery readings can be transmitted using structured data formats such as JSON. This makes communication between embedded devices and the dashboard easier.
-
----
-
-# 8. FreeRTOS
-
-### 8.1 Introduction to RTOS
-A Real-Time Operating System manages multiple tasks in an embedded application. It helps organize operations according to their priorities and timing requirements.
-
-### 8.2 Tasks and Scheduling
-Tasks represent independent operations performed by the system. The scheduler decides which task should execute based on its priority and readiness.
-
-### 8.3 Queues and Semaphores
-Queues allow tasks to exchange data, while semaphores help synchronize operations. They are useful for coordinating sensor acquisition and communication tasks.
-
-### 8.4 Mutex and Task Synchronization
-Mutexes protect shared resources when multiple tasks access them. Synchronization improves the reliability of concurrent embedded operations.
-
----
-
-# 9. Python Dashboard and Data Visualization
-
-### 9.1 Python Programming
-Python is used for data processing, monitoring and dashboard development. It provides libraries that simplify communication and visualization.
-
-### 9.2 Serial Communication with Python
-PySerial allows Python applications to communicate with embedded devices through serial ports. It can receive battery data transmitted by ESP32.
-
-### 9.3 Data Logging
-Data logging stores battery measurements for future analysis. Historical records help evaluate battery performance over time.
-
-### 9.4 Dashboard Development
-A Python dashboard displays battery parameters such as voltage, current, temperature, SOC and SOH. It provides a user-friendly interface for monitoring system performance.
-
-### 9.5 Graphs and Alerts
-Graphs represent battery parameters over time, making performance changes easier to understand. Alerts can notify users when monitored values cross configured safety limits.
-
-### 9.6 Energy Calculation
-Energy calculation helps estimate the electrical energy delivered or consumed by the battery.
-
-For approximately constant voltage:
-
-`Energy (Wh) = Average Voltage × Capacity (Ah)`
-
-For varying voltage and current:
-
-`Energy (Wh) = Integral of V(t) × I(t) over time in hours`
-
----
-
-# 10. Project System Overview
-
-The system uses STM32 for battery parameter acquisition and processing, ESP32 for wireless connectivity, and Python for visualization and data logging.
-
-### Proposed Data Flow
-
-Battery Pack → Sensors → STM32F407 → UART/CAN → ESP32 → Wi-Fi → Python Dashboard
-
-### Main System Functions
-- Battery voltage, current and temperature monitoring.
-- SOC and SOH estimation.
-- Battery condition assessment.
-- Fault detection and protection logic.
-- Data communication and wireless monitoring.
-- Historical data logging and visualization.
-
----
-
-# 11. Technologies Used
-
-| Category | Technologies |
-|---|---|
-| Programming Languages | Embedded C, Python |
-| Microcontrollers | STM32F407, ESP32 |
-| Communication Protocols | UART, CAN, I2C, SPI |
-| RTOS | FreeRTOS |
-| Sensor Interfaces | ADC, GPIO |
-| Wireless Connectivity | Wi-Fi |
-| Data Format | JSON |
-| Dashboard | Python visualization and data logging |
-
----
-
-# 12. Important Design and Safety Notes
-
-- Individual cell voltage monitoring requires a suitable multi-cell sensing or differential measurement circuit. Pack voltage measurement alone cannot identify individual cell conditions.
-- STM32F407 includes a CAN peripheral, but an external CAN transceiver is required to connect it to the physical CAN bus.
-- ESP32 CAN/TWAI support depends on the exact ESP32 variant and requires a suitable external transceiver for a physical CAN bus.
-- UART can be used for a simple STM32-to-ESP32 connection; CAN can be used when a multi-node communication architecture is required.
-- Battery protection must use appropriately rated hardware in addition to firmware monitoring.
-- Battery testing must follow the manufacturer's voltage, current and temperature limits.
-
----
-
-**End of Technical Study Material**
-
